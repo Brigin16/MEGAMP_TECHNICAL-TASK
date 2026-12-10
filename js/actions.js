@@ -1,19 +1,10 @@
-/* ==========================================================
-   actions.js  –  State-mutating operations.
-   Every function updates state then calls render().
-   ========================================================== */
+/* actions.js: State-mutating operations. Each function updates state then calls render(). */
 "use strict";
 
-/** Auto-dismiss timeout handle for the toast */
+/* _toastTimer: auto-dismiss timeout handle for the toast */
 let _toastTimer = null;
 
-/* ══════════════════════════════════════════════════════════
-   updateStatus  –  Move a claim to a new status
-   ══════════════════════════════════════════════════════════ */
-/**
- * @param {string} claimNo  e.g. "WC-1004"
- * @param {string} to       Target status e.g. "Approved"
- */
+/* updateStatus: Move a claim to a new status and record it in history. */
 function updateStatus(claimNo, to) {
   const claim = state.claims.find(c => c.claimNo === claimNo);
   if (!claim) return;
@@ -21,10 +12,8 @@ function updateStatus(claimNo, to) {
   const from = claim.status;
   if (from === to) return;
 
-  // Update the claim
   claim.status = to;
 
-  // Record in history
   if (!state.history[claimNo]) state.history[claimNo] = [];
   state.history[claimNo].push({
     from,
@@ -33,30 +22,21 @@ function updateStatus(claimNo, to) {
     label: `${from} → ${to}`
   });
 
-  // Store for undo
   state.lastAction = { claimNo, from, to };
-
-  // If the drawer is showing this claim, keep it open to reflect the new state
-  // (it will re-render via render())
 
   render();
 
-  // Flash the updated row
   const row = document.querySelector(`#claims-body tr[data-claim="${CSS.escape(claimNo)}"]`);
   if (row) {
     row.classList.remove("row-flash");
-    // Force reflow so removing then adding the class restarts the animation
     void row.offsetWidth;
     row.classList.add("row-flash");
   }
 
-  // Show toast
   showToast(`${claimNo} → ${to}`);
 }
 
-/* ══════════════════════════════════════════════════════════
-   undoLast  –  Reverse the most recent status change
-   ══════════════════════════════════════════════════════════ */
+/* undoLast: Reverse the most recent status change. */
 function undoLast() {
   const last = state.lastAction;
   if (!last) return;
@@ -66,7 +46,6 @@ function undoLast() {
 
   claim.status = last.from;
 
-  // Record the undo in history
   if (!state.history[last.claimNo]) state.history[last.claimNo] = [];
   state.history[last.claimNo].push({
     from:  last.to,
@@ -77,14 +56,12 @@ function undoLast() {
 
   state.lastAction = null;
 
-  // Hide the toast immediately
   const toast = document.getElementById("toast");
   if (toast) toast.hidden = true;
   if (_toastTimer) { clearTimeout(_toastTimer); _toastTimer = null; }
 
   render();
 
-  // Flash the restored row
   const row = document.querySelector(`#claims-body tr[data-claim="${CSS.escape(last.claimNo)}"]`);
   if (row) {
     row.classList.remove("row-flash");
@@ -93,12 +70,7 @@ function undoLast() {
   }
 }
 
-/* ══════════════════════════════════════════════════════════
-   showToast  –  Brief notification with Undo button
-   ══════════════════════════════════════════════════════════ */
-/**
- * @param {string} message  Plain text message to display
- */
+/* showToast: Display a brief notification with an Undo button, auto-dismisses after 5 s. */
 function showToast(message) {
   const toast   = document.getElementById("toast");
   const toastMsg = document.getElementById("toast-msg");
@@ -107,7 +79,6 @@ function showToast(message) {
   toastMsg.textContent = message;
   toast.hidden = false;
 
-  // Reset auto-dismiss timer
   if (_toastTimer) clearTimeout(_toastTimer);
   _toastTimer = setTimeout(() => {
     toast.hidden = true;
@@ -115,9 +86,7 @@ function showToast(message) {
   }, 5000);
 }
 
-/* ══════════════════════════════════════════════════════════
-   exportCsv  –  Download filtered claims as a CSV file
-   ══════════════════════════════════════════════════════════ */
+/* exportCsv: Download the currently filtered claims as a CSV file. */
 function exportCsv() {
   const claims = getFilteredClaims();
 
@@ -128,8 +97,10 @@ function exportCsv() {
     const warrantyText = w.mfgDate
       ? `${w.ageMonths} mo ${w.inWarranty ? "In warranty" : "Expired"}`
       : "Unknown";
-    // Wrap each field in quotes and escape internal quotes
-    return [c.claimNo, c.serial, c.model, c.city, c.date, c.status, warrantyText]
+    /* Use formatDate() so the date exports as "08 Dec 2026" (plain text).
+       Exporting the raw ISO string causes Excel to auto-convert it into a
+       date serial and display ###### when the column is narrow. */
+    return [c.claimNo, c.serial, c.model, c.city, formatDate(c.date), c.status, warrantyText]
       .map(v => `"${String(v).replace(/"/g, '""')}"`)
       .join(",");
   });

@@ -1,30 +1,20 @@
-/* ==========================================================
-   selectors.js  –  Pure read-only queries against state.
-   None of these functions mutate state; they only derive data.
-   ========================================================== */
+/* selectors.js: Pure read-only queries against state. Nothing here mutates state. */
 "use strict";
 
-/**
- * Return the filtered, sorted subset of claims to display.
- * Filtering: status match + search match (claimNo or serial).
- * Sorting:   by claim date, direction from state.sortDir.
- * @returns {Array}
- */
+/* getFilteredClaims: Return the filtered and sorted subset of claims to display.
+   Applies status filter, search filter (claimNo or serial), and date sort. */
 function getFilteredClaims() {
   const q      = state.search.trim().toLowerCase();
   const filter = state.statusFilter;
 
   let result = state.claims.filter(c => {
-    // Status filter
     if (filter !== "All" && c.status !== filter) return false;
-    // Search filter: claimNo or serial, case-insensitive, trimmed
     if (q && !c.claimNo.toLowerCase().includes(q) && !c.serial.toLowerCase().includes(q)) {
       return false;
     }
     return true;
   });
 
-  // Sort by date
   result.sort((a, b) => {
     const da = new Date(a.date);
     const db = new Date(b.date);
@@ -34,11 +24,8 @@ function getFilteredClaims() {
   return result;
 }
 
-/**
- * Count claims per status across ALL claims (not just filtered).
- * Returns an object keyed by status name, plus "Total".
- * @returns {{ Total: number, New: number, Inspection: number, Approved: number, Rejected: number }}
- */
+/* countByStatus: Count claims per status across all claims (not just the filtered view).
+   Returns an object keyed by status name plus a "Total" key. */
 function countByStatus() {
   const counts = { Total: state.claims.length };
   STATUSES.forEach(s => { counts[s] = 0; });
@@ -49,12 +36,9 @@ function countByStatus() {
   return counts;
 }
 
-/**
- * Derive warranty information for a single claim.
- * Manufacture date is parsed from the serial's YYMMDD segment.
- * @param {{ serial: string, date: string }} claim
- * @returns {{ mfgDate: Date|null, ageMonths: number, inWarranty: boolean }}
- */
+/* getWarrantyInfo: Derive warranty status for a single claim.
+   Manufacture date is parsed from the serial's YYMMDD segment.
+   Returns mfgDate, age in months, and whether the claim is still in warranty. */
 function getWarrantyInfo(claim) {
   const mfgDate = parseSerialDate(claim.serial);
   if (!mfgDate) return { mfgDate: null, ageMonths: 0, inWarranty: false };
@@ -67,12 +51,8 @@ function getWarrantyInfo(claim) {
   return { mfgDate, ageMonths, inWarranty };
 }
 
-/**
- * Return the number of days a claim has been open (New or Inspection).
- * Returns null for Approved / Rejected claims.
- * @param {{ date: string, status: string }} claim
- * @returns {number|null}
- */
+/* getClaimAge: Return the number of days a claim has been open (New or Inspection).
+   Returns null for Approved or Rejected claims. */
 function getClaimAge(claim) {
   if (claim.status !== "New" && claim.status !== "Inspection") return null;
   return daysSince(claim.date);

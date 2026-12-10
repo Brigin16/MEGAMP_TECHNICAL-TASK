@@ -1,13 +1,11 @@
-/* ==========================================================
-   data.js  –  15 sample warranty claims
-   Fields: exactly the brief's six: claimNo, serial, model, city, date, status
-   Serial format: MB12-YYMMDD-NNNN  (date segment = manufacture date)
-   Dates are ISO strings (YYYY-MM-DD); current date in this world = 2026-12-10
-   ========================================================== */
+/* data.js: 15 sample warranty claims.
+   Fields: claimNo, serial, model, city, date, status.
+   Serial format: MB12-YYMMDD-NNNN (second segment = manufacture date).
+   Dates are ISO strings (YYYY-MM-DD); reference date = 2026-12-10. */
 "use strict";
 
 const CLAIMS = [
-  /* ── NEW (4) ──────────────────────────────────────────── */
+  /* New (4) */
   {
     claimNo: "WC-1001",
     serial:  "MB12-240518-0042",   // mfg 18 May 2024 → 30 mo → Expired
@@ -41,7 +39,7 @@ const CLAIMS = [
     status:  "New"
   },
 
-  /* ── INSPECTION (4) ───────────────────────────────────── */
+  /* Inspection (4) */
   {
     claimNo: "WC-1005",
     serial:  "MB12-241105-0231",   // mfg 05 Nov 2024 → 25 mo → Expired
@@ -75,7 +73,7 @@ const CLAIMS = [
     status:  "Inspection"
   },
 
-  /* ── APPROVED (4) ─────────────────────────────────────── */
+  /* Approved (4) */
   {
     claimNo: "WC-1009",
     serial:  "MB12-250201-0144",   // mfg 01 Feb 2025 → 22 mo → In warranty
@@ -109,7 +107,7 @@ const CLAIMS = [
     status:  "Approved"
   },
 
-  /* ── REJECTED (3) ─────────────────────────────────────── */
+  /* Rejected (3) */
   {
     claimNo: "WC-1013",
     serial:  "MB12-240210-0501",   // mfg 10 Feb 2024 → 34 mo → Expired

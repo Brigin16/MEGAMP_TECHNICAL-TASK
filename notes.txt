@@ -1,87 +1,92 @@
-Megamp · Battery Warranty Claims Dashboard
-Phase 1 Submission Notes
-========================================
+K B Uthappa
+4NI23IS080
 
-ASSUMPTIONS
------------
-1. Serial number format
-   The brief gives the serial MB12-240518-0042 as an example.
-   I assume the second hyphen-segment (six digits) always encodes the
-   manufacture date as YYMMDD (year, month, day), where YY is the
-   last two digits of the year in the 2000s. So 240518 → 18 May 2024.
-   This assumption is stated in the Warranty column tooltip and in the
-   drawer detail view so staff can spot any exception.
 
-2. Warranty period
-   24 calendar months from manufacture date to claim date.
-   The age is calculated as complete calendar months (whole months
-   elapsed), not 730 days, because warranties in India are typically
-   stated in months. A battery manufactured 1 May 2024 and claimed
-   30 Apr 2026 is exactly 23 months — still in warranty.
+Megamp Battery Warranty Claims: Complete Summary
+Part A: Dashboard summary
 
-3. Claim ageing thresholds
-   Amber flag: 7 or more days since the claim was raised (and still open).
-   Red flag:   14 or more days.
-   These thresholds are stored as AGE_WARN and AGE_ALERT in config.js so
-   they can be changed in one place without touching any other file.
+Purpose: a Claim Control Room where staff can see, within five seconds, where every claim is, which claims need attention, and whether a battery is still under warranty.
 
-4. Reference date
-   The dashboard uses 10 December 2026 as "today" so the ageing chips
-   show meaningful values for the sample data. In a real deployment this
-   would be replaced with new Date().
+Tech: vanilla HTML5, CSS3 and JavaScript (ES2020), with no frameworks or build step. It opens directly in a browser and works offline. Code is split into small files (config, data, helpers, state, selectors, render, actions, events, main). One state object and one render() function keep the cards and table in sync.
 
-5. Status history
-   The initial "Claim raised" history entry is seeded at 09:00 on the
-   claim date. All subsequent entries record the real wall-clock time
-   when the button was clicked.
+Required features
 
-6. Workflow
-   The brief implies a linear flow: New → Inspection → Approved or Rejected.
-   Approved and Rejected are terminal states; no reversal is possible
-   except via the single-slot Undo that is available immediately after
-   each change.
+15 sample claims in the brief's format (WC-1001 to WC-1015, Karnataka cities, 3 battery models).
+Summary cards: total, plus one card per status (New, Inspection, Approved, Rejected).
+Search by claim number or serial, plus a status filter, working together.
+Status updates through workflow buttons, with the cards and table updating together.
 
-WHAT I WOULD ADD WITH MORE TIME
---------------------------------
-Phase 2 proposals (from the brief):
+Extra features
 
-1. Audit log table
-   A separate view showing every status change across all claims, with
-   timestamps, sortable by date, exportable. The drawer timeline already
-   seeds the data model for this.
 
-2. Bulk actions
-   Checkbox column + "Approve selected" / "Reject selected" for inspectors
-   who process multiple claims from the same batch.
+Warranty check: the manufacture date is read from the serial (MB12-240518-0042 → 18 May 2024). The badge shows In warranty or Expired.
+Claim ageing: open claims turn amber after 7 days and red after 14.
+Undo: a toast appears after each change.
+Claim drawer: details plus a status timeline.
+Search highlight: matching text is highlighted as you type.
+Stretch: CSV export, / to focus search, dark mode, print styles.
 
-3. Persistent storage
-   localStorage or IndexedDB so that status updates survive a page refresh.
-   The state object is already a single plain object — serialising it is
-   one JSON.stringify call.
+Design: an industrial look with a dark slate header and a green accent. It uses design tokens, tabular numbers, monospace IDs, a sticky header and accessible focus rings. It also respects reduced-motion and dark-mode settings and has a 700px responsive breakpoint.
 
-4. Real date
-   Remove the hardcoded reference date (new Date(2026, 11, 10)) and use
-   new Date() so ageing chips reflect real time.
+Assumptions
 
-5. Role-based view
-   A "read-only" mode (URL param ?view=readonly) that hides action buttons
-   for managers who only need to review, not update.
+The serial's six-digit segment is the manufacture date (YYMMDD).
+Warranty is 24 complete calendar months from manufacture to claim date.
+The ageing thresholds are 7 days (amber) and 14 days (red), set in config.js.
+"Today" is fixed at 10 Dec 2026 so the sample data shows meaningful ageing.
+The history entry "Claim raised" is seeded at 09:00 on the claim date.
+The flow is New → Inspection → Approved or Rejected. Both end states are final, and only the single-slot Undo can reverse a change.
 
-6. Pagination or virtual scroll
-   The current table renders all matching rows at once. With hundreds of
-   claims a paginated or virtualised table would be needed.
+Not built yet (with more time): audit log view, bulk actions, persistent storage, real date, read-only role view, pagination, analytics panel.
 
-7. Analytics panel
-   Monthly claim volume trend, top-failing models, cities with highest
-   rejection rates — all derivable from the data already present.
+AI tools: Used Claude for Planning, Used AntiGravity and Kiro for the dashboard , Backend Poster proposal -Claude  
 
-AI TOOLS USED
--------------
-- Kiro (Kiro IDE agentic assistant) was used to scaffold and generate
-  all code in this project following the Phase 1 build plan. Every
-  generated file was reviewed for correctness against the brief's
-  requirements before acceptance.
-- No other AI code-generation tools were used.
-- All design decisions (architecture, data model, CSS tokens, accessibility
-  attributes) were specified in the build plan and verified against the
-  test checklist in section 9 of the plan.
+Part B: Backend summary
+
+Approach: a small, secure API behind the same dashboard, so every screen feature has an endpoint.
+
+Architecture: Browser (Azure Static Web Apps) → HTTPS + JWT → REST API (Node.js + Express, Azure App Service) → parameterised SQL → MySQL 8 (Azure Flexible Server, private network). Microsoft Entra ID handles sign-in, and Blob Storage is reserved for battery photos later.
+
+Frontend change: data.js is replaced by fetch() calls. The state and render design stays the same.
+
+Database use: relational, which suits linked records. It has managed daily backups, 7-day point-in-time restore, no public address, and indexes on claim number, serial, status and date.
+
+Main tables
+
+Table	                Key fields
+claims	                claim_no (unique), battery, customer, city, claim_date, status, created_by
+batteries               serial (unique), model, mfg_date, warranty_months (24)
+customers	            name, phone, email
+claim_status_history	claim, from → to, changed_by, changed_at, note (append-only audit trail)
+users	                Entra ID, name, email, role, active
+
+Dashboard-to-API map
+
+Dashboard feature	       Backend
+
+Search, filter	           GET /api/claims?search=&status=
+Status buttons	           PATCH /api/claims/:no/status (role and transition checked, history written)
+Warranty badge	           mfg_date + 24 months compared with claim date
+Ageing                     flag	days since claim_date
+Undo	                   a reversing move, also logged
+Drawer, CSV	               GET /api/claims/:no, /export.csv
+
+Access by role
+
+Role	   Can do
+Viewer	   View and export
+Service	   Viewer rights, plus create claims and move New → Inspection
+Approver   Service rights, plus Approve or Reject (reason required) and Undo within 5 minutes
+Admin	   Everything, plus manage users and roles
+
+The API enforces this on every request: it validates the token, reads the role, and checks the move against the workflow rules.
+
+Reliability: Application Insights alerts, separate staging and production, versioned migrations, HTTPS only, secrets in Key Vault, a least-privilege database user, and a transaction that saves the status and history together.
+
+Growth: the stateless API adds instances as needed. The database can be resized, with pagination and a read replica added later, and old closed claims archived.
+
+Future enhancements: battery photo upload, SMS or email notifications, a read-only customer portal, reports (by model, city, failure age), warranty auto-flagging with a human decision, and integrations with serial or dispatch data.
+
+One-line pitch
+
+A zero-dependency dashboard that shows claim status, warranty validity and claim ageing at a glance. A small Node.js API on MySQL then makes it multi-user, secure and auditable.

@@ -8,9 +8,7 @@
 </head>
 <body>
 
-  <!-- ═══════════════════════════════════════════════════════
-       HEADER
-  ════════════════════════════════════════════════════════ -->
+  <!-- Header: sticky top bar with brand name and today's date. -->
   <header class="app-header" role="banner">
     <div class="container header-inner">
       <div class="header-brand">
@@ -24,17 +22,14 @@
     </div>
   </header>
 
-  <!-- ═══════════════════════════════════════════════════════
-       MAIN CONTENT
-  ════════════════════════════════════════════════════════ -->
+  <!-- Main content -->
   <main class="container" id="main-content">
 
-    <!-- Pipeline summary cards -->
+    <!-- Pipeline summary cards, filled by renderPipeline(). -->
     <section id="pipeline" aria-label="Claim pipeline overview">
-      <!-- Filled by renderPipeline() -->
     </section>
 
-    <!-- Search / filter controls -->
+    <!-- Search and filter controls. -->
     <section class="controls" aria-label="Search and filter claims">
       <div class="controls-row">
         <div class="search-wrap">
@@ -54,9 +49,14 @@
           <label for="status-filter" class="filter-label">Status</label>
           <select id="status-filter" class="status-select">
             <option value="All">All statuses</option>
-            <!-- Options filled by init() -->
+            <!-- Options added by init(). -->
           </select>
         </div>
+
+        <!-- Clear filters button: shown by render() only when a filter is active. -->
+        <button id="clear-filters-btn" class="btn btn--clear" hidden>
+          ✕ Clear filters
+        </button>
 
         <button id="export-btn" class="btn btn--outline" title="Export filtered claims as CSV">
           ↓ Export CSV
@@ -71,7 +71,7 @@
       ></p>
     </section>
 
-    <!-- Claims table -->
+    <!-- Claims table. -->
     <div class="table-wrap">
       <table class="claims-table" id="claims-table">
         <thead>
@@ -89,22 +89,20 @@
           </tr>
         </thead>
         <tbody id="claims-body">
-          <!-- Rows filled by renderTable() -->
+          <!-- Rows filled by renderTable(). -->
         </tbody>
       </table>
 
-      <!-- Empty state (shown when nothing matches) -->
+      <!-- Empty state: shown by render() when no claims match the current filters. -->
       <div id="empty-state" class="empty-state" hidden>
         <p class="empty-state-msg">No claims match your search.</p>
-        <button id="clear-filters-btn" class="btn btn--primary">Clear filters</button>
+        <p class="empty-state-hint">Try a different claim number or serial, or clear the filters.</p>
       </div>
     </div>
 
   </main>
 
-  <!-- ═══════════════════════════════════════════════════════
-       CLAIM DETAIL DRAWER
-  ════════════════════════════════════════════════════════ -->
+  <!-- Claim detail drawer: slides in from the right when a row is clicked. -->
   <aside
     id="drawer"
     class="drawer"
@@ -123,17 +121,15 @@
         >✕</button>
       </div>
       <div id="drawer-body" class="drawer-body">
-        <!-- Filled by renderDrawer() -->
+        <!-- Filled by renderDrawer(). -->
       </div>
     </div>
   </aside>
 
-  <!-- Drawer backdrop -->
+  <!-- Drawer backdrop: click to close the drawer. -->
   <div id="drawer-backdrop" class="drawer-backdrop" hidden aria-hidden="true"></div>
 
-  <!-- ═══════════════════════════════════════════════════════
-       TOAST NOTIFICATION
-  ════════════════════════════════════════════════════════ -->
+  <!-- Toast notification: status update confirmation with Undo button. -->
   <div
     id="toast"
     class="toast"
@@ -146,9 +142,7 @@
     <button id="undo-btn" class="btn btn--ghost toast-undo">Undo</button>
   </div>
 
-  <!-- ═══════════════════════════════════════════════════════
-       SCRIPTS  (classic tags, in dependency order)
-  ════════════════════════════════════════════════════════ -->
+  <!-- Scripts loaded in dependency order. -->
   <script src="js/config.js"></script>
   <script src="js/data.js"></script>
   <script src="js/helpers.js"></script>

@@ -1,7 +1,4 @@
-/* ==========================================================
-   main.js  –  Application entry point.
-   Runs once the page has fully loaded.
-   ========================================================== */
+/* main.js: Application entry point. Runs once the page has fully loaded. */
 "use strict";
 
 function init() {
@@ -25,12 +22,12 @@ function init() {
     state.history[c.claimNo] = [{
       from:  null,
       to:    c.status,
-      at:    new Date(y, m - 1, d, 9, 0, 0), // 09:00 on the claim date
+      at:    new Date(y, m - 1, d, 9, 0, 0),
       label: "Claim raised"
     }];
   });
 
-  /* 4. Write today's date into the header */
+  /* 4. Write today's date into the header using the reference date 2026-12-10. */
   const headerDate = document.getElementById("header-date");
   if (headerDate) {
     headerDate.textContent = new Intl.DateTimeFormat("en-IN", {
@@ -38,7 +35,7 @@ function init() {
       day: "numeric",
       month: "short",
       year: "numeric"
-    }).format(new Date(2026, 11, 10)); // reference date: 2026-12-10
+    }).format(new Date(2026, 11, 10));
   }
 
   /* 5. Attach all event listeners */

@@ -1,13 +1,9 @@
-/* ==========================================================
-   Megamp · Battery Warranty Claims Dashboard
-   Colour system: Teal professional  (60 / 30 / 10 rule)
-   ========================================================== */
+/* styles.css: Design tokens, layout, components, dark mode, and print styles.
+   Colour system: teal professional (60 / 30 / 10 rule). */
 
-/* ══════════════════════════════════════════════════════════
-   1. TOKENS
-   ══════════════════════════════════════════════════════════ */
+/* 1. TOKENS */
 :root {
-  /* Neutrals — 60 % of the visual space */
+  /* Neutrals — 60% of the visual space */
   --color-text:         #1f2937;
   --color-text-muted:   #6b7280;
   --color-border:       #e5e7eb;
@@ -15,7 +11,7 @@
   --color-surface:      #ffffff;
   --color-header:       #0f172a;
 
-  /* Brand accent — 10 % (buttons, focus rings, highlights) */
+  /* Brand accent — 10% (buttons, focus rings, highlights) */
   --color-brand:        #0d9488;
   --color-brand-hover:  #0f766e;
   --color-brand-soft:   #f0fdfa;
@@ -31,10 +27,10 @@
   --status-rejected-soft:    #fef2f2;
 
   /* Ageing */
-  --age-warn:   #d97706;
+  --age-warn:      #d97706;
   --age-warn-soft: #fffbeb;
-  --age-alert:  #dc2626;
-  --age-alert-soft: #fef2f2;
+  --age-alert:     #dc2626;
+  --age-alert-soft:#fef2f2;
 
   /* Spacing (4 px grid) */
   --sp-1: 4px;
@@ -64,8 +60,8 @@
   --shadow-lg:   0 12px 32px rgb(0 0 0 / 0.14);
 
   /* Motion */
-  --ease:         cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-in:      cubic-bezier(0.4, 0, 1, 1);
+  --ease:          cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in:       cubic-bezier(0.4, 0, 1, 1);
   --duration-fast: 150ms;
   --duration-med:  250ms;
 
@@ -82,9 +78,7 @@
 [data-status="Rejected"]   { --accent: var(--status-rejected);   --accent-soft: var(--status-rejected-soft); }
 
 
-/* ══════════════════════════════════════════════════════════
-   2. BASE
-   ══════════════════════════════════════════════════════════ */
+/* 2. BASE */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { scroll-behavior: smooth; }
@@ -109,7 +103,10 @@ a:hover { color: var(--color-brand-hover); }
   border-radius: 3px;
 }
 
-/* Utility: visually hidden but accessible */
+/* Prevent display:flex/grid from overriding the hidden attribute. */
+[hidden] { display: none !important; }
+
+/* visually-hidden: hides an element visually while keeping it accessible to screen readers. */
 .visually-hidden {
   position: absolute;
   width: 1px; height: 1px;
@@ -126,11 +123,9 @@ a:hover { color: var(--color-brand-hover); }
 }
 
 
-/* ══════════════════════════════════════════════════════════
-   3. LAYOUT
-   ══════════════════════════════════════════════════════════ */
+/* 3. LAYOUT */
 
-/* ── Header ─────────────────────────────────────────────── */
+/* app-header: sticky top bar with brand and date. */
 .app-header {
   position: sticky;
   top: 0;
@@ -180,7 +175,7 @@ a:hover { color: var(--color-brand-hover); }
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Container ───────────────────────────────────────────── */
+/* container: centered content wrapper with max-width. */
 .container {
   max-width: var(--container-max);
   margin-inline: auto;
@@ -194,49 +189,46 @@ main.container {
   gap: var(--sp-6);
 }
 
-/* ── Pipeline grid ───────────────────────────────────────── */
+/* #pipeline: filled by JS; layout is set on .pipeline-wrap inside. */
 #pipeline {
-  /* JS fills this; layout is set on .pipeline-wrap inside */
 }
 
 .pipeline-wrap {
   display: flex;
-  align-items: stretch;
-  gap: 0;
+  align-items: center;
+  gap: var(--sp-3);
   overflow-x: auto;
   padding-bottom: var(--sp-1);
 }
 
+/* pipeline-total: stretches to full row height; same flex weight as other cards. */
 .pipeline-total {
-  flex: 0 0 auto;
-  margin-right: var(--sp-4);
+  flex: 1 1 0;
+  margin-right: 0;
+  align-self: stretch;
 }
 
 .pipeline-flow {
   display: flex;
-  align-items: stretch;
-  flex: 1 1 auto;
-  gap: 0;
+  align-items: center;
+  flex: 4 1 0;
+  gap: var(--sp-3);
 }
 
 .pipeline-arrow {
-  display: flex;
-  align-items: center;
-  padding-inline: var(--sp-2);
-  color: var(--color-text-muted);
-  font-size: 1.1rem;
-  flex-shrink: 0;
-  user-select: none;
+  display: none;
 }
 
+/* pipeline-fork: Approved and Rejected cards side-by-side. */
 .pipeline-fork {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: stretch;
   gap: var(--sp-3);
-  flex: 1 1 auto;
+  flex: 2 1 0;
 }
 
-/* ── Controls row ────────────────────────────────────────── */
+/* controls: search and filter bar. */
 .controls {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -289,7 +281,7 @@ main.container {
 
 .search-input::placeholder { color: var(--color-text-muted); }
 
-/* Chrome/Safari — hide the native ✕ in search inputs */
+/* Hide the native ✕ button in Chrome/Safari search inputs. */
 .search-input::-webkit-search-cancel-button { display: none; }
 
 .filter-wrap {
@@ -330,31 +322,31 @@ main.container {
   min-height: 1.4em;
 }
 
-/* ── Table wrap ──────────────────────────────────────────── */
+/* table-wrap: scroll container for the claims table; max-height enables sticky thead. */
 .table-wrap {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
   overflow-x: auto;
+  overflow-y: auto;
+  max-height: 70vh;
   -webkit-overflow-scrolling: touch;
 }
 
 
-/* ══════════════════════════════════════════════════════════
-   4. COMPONENTS
-   ══════════════════════════════════════════════════════════ */
+/* 4. COMPONENTS */
 
-/* ── Pipeline card ───────────────────────────────────────── */
+/* pipeline-card: clickable summary card for a status or total. */
 .pipeline-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-top: 4px solid var(--accent, var(--color-brand));
+  border-top: 4px solid var(--accent, var(--color-border));
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
   padding: var(--sp-4);
-  min-width: 130px;
-  flex: 1 1 130px;
+  min-width: 110px;
+  flex: 1 1 0;
   cursor: pointer;
   transition: transform var(--duration-fast) var(--ease),
               box-shadow var(--duration-fast) var(--ease),
@@ -373,7 +365,10 @@ main.container {
 }
 
 .pipeline-card.is-active {
-  border-color: var(--accent, var(--color-brand));
+  border-top-color: var(--accent, var(--color-brand));
+  border-right-color: var(--color-border);
+  border-bottom-color: var(--color-border);
+  border-left-color: var(--color-border);
   background: var(--accent-soft, var(--color-brand-soft));
   box-shadow: var(--shadow-md);
 }
@@ -395,7 +390,7 @@ main.container {
   font-variant-numeric: tabular-nums;
 }
 
-/* Battery-charge bar */
+/* charge-bar: shows the status share of total claims as a filled bar. */
 .charge-bar-wrap {
   margin-top: var(--sp-3);
   height: 5px;
@@ -411,7 +406,7 @@ main.container {
   transition: width var(--duration-med) var(--ease);
 }
 
-/* ── Badge ───────────────────────────────────────────────── */
+/* badge: inline pill for status labels and warranty state. */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -427,7 +422,6 @@ main.container {
   border: 1px solid color-mix(in srgb, var(--accent, var(--color-brand)) 30%, transparent);
 }
 
-/* Warranty badges */
 .badge--warranty-ok {
   color: var(--status-approved);
   background: var(--status-approved-soft);
@@ -440,7 +434,7 @@ main.container {
   border-color: color-mix(in srgb, var(--status-rejected) 30%, transparent);
 }
 
-/* Ageing chips */
+/* age-chip: small pill showing how many days an open claim has been waiting. */
 .age-chip {
   display: inline-flex;
   align-items: center;
@@ -470,7 +464,7 @@ main.container {
   border: 1px solid color-mix(in srgb, var(--age-alert) 30%, transparent);
 }
 
-/* ── Buttons ─────────────────────────────────────────────── */
+/* btn: base button styles shared by all variants. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -542,6 +536,20 @@ main.container {
   border-color: transparent;
 }
 
+/* btn--clear: quiet secondary button in the controls bar. */
+.btn--clear {
+  background: transparent;
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.btn--clear:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+  background: var(--color-brand-soft);
+}
+
 .btn--icon {
   padding: var(--sp-2);
   border-radius: 50%;
@@ -549,7 +557,7 @@ main.container {
   aspect-ratio: 1;
 }
 
-/* ── Claims table ────────────────────────────────────────── */
+/* claims-table: main data table. */
 .claims-table {
   width: 100%;
   border-collapse: collapse;
@@ -557,12 +565,12 @@ main.container {
 }
 
 .claims-table thead {
-  position: sticky;
-  top: var(--header-h);
-  z-index: 10;
-  background: var(--color-surface-alt);
+  position: static;
+  background: transparent;
 }
 
+/* Each th is individually sticky so its background covers scrolled rows.
+   position:sticky on thead alone does not apply background correctly. */
 .claims-table th {
   padding: var(--sp-3) var(--sp-4);
   text-align: left;
@@ -573,6 +581,10 @@ main.container {
   color: var(--color-text-muted);
   border-bottom: 2px solid var(--color-border);
   white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--color-surface-alt);
 }
 
 .claims-table th.sortable {
@@ -607,7 +619,7 @@ main.container {
   border-bottom: none;
 }
 
-/* Row flash animation (after status update) */
+/* row-flash: brief highlight animation played after a status update. */
 @keyframes row-flash {
   0%   { background: color-mix(in srgb, var(--color-brand) 18%, transparent); }
   100% { background: transparent; }
@@ -627,7 +639,7 @@ main.container {
 .col-warranty{ min-width: 150px; }
 .col-action  { min-width: 160px; white-space: nowrap; }
 
-/* Action cell: buttons side by side */
+/* action-cell: flex row of transition buttons in the last table column. */
 .action-cell {
   display: flex;
   gap: var(--sp-2);
@@ -640,14 +652,14 @@ main.container {
   font-style: italic;
 }
 
-/* Date cell: date + age chip stacked */
+/* date-cell: stacks the formatted date above the age chip. */
 .date-cell {
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
 }
 
-/* ── Empty state ─────────────────────────────────────────── */
+/* empty-state: centred message shown when no claims match the current filters. */
 .empty-state {
   padding: var(--sp-12) var(--sp-6);
   text-align: center;
@@ -662,7 +674,13 @@ main.container {
   font-size: var(--fs-lg);
 }
 
-/* ── mark (search highlight) ─────────────────────────────── */
+.empty-state-hint {
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  margin-top: calc(var(--sp-2) * -1);
+}
+
+/* mark: highlights matching text in search results. */
 mark {
   background: color-mix(in srgb, var(--color-brand) 20%, transparent);
   color: var(--color-brand-hover);
@@ -670,7 +688,7 @@ mark {
   padding: 0 1px;
 }
 
-/* ── Drawer ──────────────────────────────────────────────── */
+/* drawer-backdrop: semi-transparent overlay behind the detail drawer. */
 .drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -684,6 +702,7 @@ mark {
   to   { opacity: 1; }
 }
 
+/* drawer: sliding detail panel anchored to the right edge. */
 .drawer {
   position: fixed;
   top: 0;
@@ -750,7 +769,7 @@ mark {
   gap: var(--sp-6);
 }
 
-/* Drawer detail grid */
+/* drawer-detail-grid: two-column grid for claim fields. */
 .drawer-detail-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -778,7 +797,7 @@ mark {
   flex-wrap: wrap;
 }
 
-/* Timeline */
+/* timeline: vertical history of status changes inside the drawer. */
 .timeline {
   display: flex;
   flex-direction: column;
@@ -855,7 +874,7 @@ mark {
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Toast ───────────────────────────────────────────────── */
+/* toast: fixed bottom notification with an Undo button. */
 .toast {
   position: fixed;
   bottom: var(--sp-6);
@@ -905,9 +924,7 @@ mark {
 }
 
 
-/* ══════════════════════════════════════════════════════════
-   5. STATES
-   ══════════════════════════════════════════════════════════ */
+/* 5. STATES */
 
 /* Keyboard-focused pipeline card outline */
 .pipeline-card:focus-visible {
@@ -915,12 +932,12 @@ mark {
   outline-offset: 3px;
 }
 
-/* Row selected (drawer open) */
+/* is-selected: row highlight when the drawer is open for that claim. */
 .claims-table tbody tr.is-selected {
   background: var(--color-brand-soft);
 }
 
-/* Transition buttons inside action cell */
+/* Transition button colour variants */
 .btn-inspect  { color: var(--status-inspection); border-color: color-mix(in srgb, var(--status-inspection) 40%, transparent); }
 .btn-inspect:hover  { background: var(--status-inspection-soft); border-color: var(--status-inspection); }
 
@@ -931,9 +948,7 @@ mark {
 .btn-reject:hover   { background: var(--status-rejected-soft); border-color: var(--status-rejected); }
 
 
-/* ══════════════════════════════════════════════════════════
-   6. RESPONSIVE  (≤ 700 px)
-   ══════════════════════════════════════════════════════════ */
+/* 6. RESPONSIVE (max-width: 700px) */
 @media (max-width: 700px) {
 
   .container { padding-inline: var(--sp-4); }
@@ -942,12 +957,12 @@ mark {
 
   .header-title { font-size: var(--fs-lg); }
 
-  /* Pipeline stacks vertically */
   .pipeline-wrap {
     flex-direction: column;
+    align-items: stretch;
   }
 
-  .pipeline-total { margin-right: 0; margin-bottom: var(--sp-3); }
+  .pipeline-total { margin-right: 0; margin-bottom: 0; }
 
   .pipeline-flow {
     flex-direction: column;
@@ -956,9 +971,11 @@ mark {
 
   .pipeline-arrow { display: none; }
 
-  .pipeline-fork { flex-direction: row; }
+  /* Fork cards stay side-by-side on mobile — they fit at small widths. */
+  .pipeline-fork {
+    flex-direction: row;
+  }
 
-  /* Controls stack */
   .controls-row { flex-direction: column; align-items: stretch; }
 
   .search-wrap { flex: 1 1 auto; }
@@ -967,16 +984,13 @@ mark {
 
   .status-select { width: 100%; }
 
-  /* Drawer full width on phones */
   .drawer { width: 100vw; }
 }
 
 
-/* ══════════════════════════════════════════════════════════
-   7. THEMES
-   ══════════════════════════════════════════════════════════ */
+/* 7. THEMES */
 
-/* ── Dark mode ────────────────────────────────────────────── */
+/* Dark mode: overrides tokens to dark-surface values. */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
@@ -1013,12 +1027,12 @@ mark {
     color: var(--color-brand-hover);
   }
 
-  .claims-table thead {
+  .claims-table th {
     background: var(--color-surface-alt);
   }
 }
 
-/* ── Reduced motion ───────────────────────────────────────── */
+/* Reduced motion: cut all animations and transitions for users who prefer it. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -1027,7 +1041,7 @@ mark {
   }
 }
 
-/* ── Print ────────────────────────────────────────────────── */
+/* Print: hide interactive chrome; output a clean black-and-white table. */
 @media print {
   .app-header,
   .controls,
@@ -1056,7 +1070,7 @@ mark {
     font-size: 10pt;
   }
 
-  .claims-table thead {
+  .claims-table thead th {
     position: static;
     background: #f3f4f6;
   }

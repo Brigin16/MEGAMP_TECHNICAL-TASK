@@ -1,10 +1,9 @@
-/* ==========================================================
-   config.js  –  Workflow rules and business thresholds
-   ========================================================== */
+/* config.js: Workflow rules and business thresholds. */
 "use strict";
 
 const STATUSES = ["New", "Inspection", "Approved", "Rejected"];
 
+/* TRANSITIONS: allowed status moves for each state; Approved and Rejected are terminal. */
 const TRANSITIONS = {
   New:        [{ to: "Inspection", label: "Start Inspection" }],
   Inspection: [{ to: "Approved",   label: "Approve" },

@@ -1,78 +1,92 @@
-# Megamp · Battery Warranty Claims Dashboard
+# Megamp Battery Warranty Claims Dashboard
 
-A single-page internal tool for Megamp service staff to track, search, filter, and update battery warranty claims — no server, no build step, no dependencies.
+Phase 1 submission for the Megamp internship software task. A Claim Control Room that lets staff see where every claim is, which claims need attention, and whether a battery is still under warranty.
 
 ## How to open
 
-Double-click `index.html`. It opens in any modern browser directly from the file system (Chrome, Firefox, Edge, Safari). Wi-Fi is not required.
 
-If the browser shows a blank page, right-click `index.html` → Open with → your browser.
+1. Double-click `index.html`. It opens directly in any modern browser.
 
-## What is inside
+There is nothing to install, no build step, no server and no internet connection needed.
+
+## Features
+
+### Required
+- 15 sample claims (WC-1001 to WC-1015) in the format given in the brief
+- Summary cards: total claims plus one card per status
+- Search by claim number or serial, combined with a status filter
+- Update a claim using workflow buttons; cards and table update together
+
+### Extra
+- Pipeline cards showing the flow New, Inspection, Approved or Rejected
+- Warranty check: manufacture date is read from the serial number and shown as an In warranty or Expired badge
+- Claim ageing: open claims turn amber after 7 days and red after 14
+- Undo toast after every status change
+- Claim drawer with details and a status timeline
+- Search text highlighting
+- CSV export of the filtered view
+- Press `/` to focus the search box
+- Dark mode (follows system setting) and print styles
+
+## Project structure
 
 ```
 megamp-warranty-dashboard/
 ├── index.html          Page structure; loads CSS and JS
 ├── css/
-│   └── styles.css      Design tokens, layout, all components, dark mode, print
+│   └── styles.css      Design tokens, layout, components, themes
 ├── js/
-│   ├── config.js       STATUSES, TRANSITIONS workflow rules, business thresholds
-│   ├── data.js         15 sample warranty claims (the brief's exact field format)
-│   ├── helpers.js      escapeHtml, formatDate, parseSerialDate, monthsBetween, daysSince, highlight
-│   ├── state.js        Single source of truth for the whole application
-│   ├── selectors.js    Pure read-only queries: filter, count, warranty info, claim age
-│   ├── render.js       Draws the pipeline, table, count line, and detail drawer
-│   ├── actions.js      updateStatus, undoLast, showToast, exportCsv
-│   ├── events.js       All delegated event listeners, keyboard shortcuts
-│   └── main.js         Startup: seeds history, fills dropdown, calls bindEvents + render
-├── notes.txt           Assumptions, more-time ideas, AI tools used
+│   ├── config.js       Statuses, transitions, thresholds
+│   ├── data.js         The 15 sample claims
+│   ├── helpers.js      escapeHtml, formatDate, date maths
+│   ├── state.js        Single state object and history
+│   ├── selectors.js    Filtering, counting, warranty, ageing
+│   ├── render.js       Draws pipeline, table, count, drawer
+│   ├── actions.js      updateStatus, undo, toast, CSV export
+│   ├── events.js       Delegated event listeners
+│   └── main.js         Start-up: init and first render
+├── proposal.pdf        Phase 2 backend proposal
+├── notes.txt           Assumptions, more-time ideas, AI tools
 └── README.md           This file
 ```
 
-## Features
+Scripts are classic `<script>` tags loaded in order (not ES modules), so the page works when opened from `file://`.
 
-### Tier 1 — Required
-| # | Feature | Detail |
-|---|---------|--------|
-| 1 | 15 sample claims | Six fields exactly: claimNo, serial, model, city, date, status |
-| 2 | Summary cards | Total + one card per status, counted from live data |
-| 3 | Search + filter | Search by claim no. or serial (partial, any case); combine with status dropdown |
-| 4 | Update a claim | Workflow buttons: New → Inspection → Approved / Rejected |
+## How it works
 
-### Tier 2 — Standout
-| Feature | What you see |
-|---------|-------------|
-| Pipeline view | Cards in workflow order with arrows; fork for Approved / Rejected |
-| Battery-charge bars | Each status card shows its share of total claims as a bar |
-| Warranty check | Manufacture date decoded from serial; age in months; In warranty / Expired badge |
-| Claim ageing | Days waiting on open claims; amber ≥ 7 days, red ≥ 14 days |
-| Undo | Toast after every update with an Undo button (5-second window) |
-| Claim drawer | Click any row to see full details and a complete status timeline |
-| Search highlight | Matching text in Claim No. and Serial columns is highlighted as you type |
+One state object and one `render()` function. Every user action updates the state and then calls `render()`, so the cards and table cannot go out of sync.
 
-### Tier 3 — Stretch
-| Feature | How to use |
-|---------|-----------|
-| CSV export | Click **↓ Export CSV** to download the filtered view |
-| / shortcut | Press `/` anywhere on the page to jump to the search box |
-| Date sort | Click the **Date** column header to toggle ascending / descending |
-| Dark mode | Follows the operating system setting automatically |
-| Print | Use browser Print (Ctrl+P / ⌘P); buttons are hidden, table is clean |
+Stored data follows the brief: `claimNo, serial, model, city, date, status`. Everything else is calculated on the fly:
 
-## Keyboard navigation
+| Value | How it is derived |
+|---|---|
+| Manufacture date | Parsed from the serial, e.g. `MB12-240518-0042` gives 18 May 2024 |
+| Battery age | Complete months between manufacture date and claim date |
+| In warranty | Battery age is 24 months or less |
+| Claim age | Days since claim date (open claims only) |
 
-- **Tab / Shift+Tab** — move between controls and table rows
-- **Enter / Space** on a table row — open the detail drawer
-- **Escape** — close the drawer
-- **/** — focus the search box
+## Workflow
 
-## Tech stack
+New, then Inspection, then Approved or Rejected. Approved and Rejected are final. The only way to reverse a change is the Undo shown right after it.
 
-- HTML5 semantic tags (no framework)
-- CSS3 custom properties, Grid, Flexbox, keyframes (no preprocessor)
-- Vanilla JavaScript ES2020, strict mode, classic `<script>` tags (no bundler)
-- Zero dependencies — works from `file://` on any modern browser
+## Assumptions
 
-## Submitting
+- The six-digit part of the serial is the manufacture date in YYMMDD format.
+- Warranty is 24 complete calendar months.
+- Ageing flags: amber at 7 days, red at 14 days (set in `js/config.js`).
+- "Today" is fixed at 10 December 2026 so the sample data shows meaningful ageing.
 
-Zip the whole `megamp-warranty-dashboard/` folder so that `css/` and `js/` travel with `index.html`. If the portal only accepts a single file, paste `styles.css` into a `<style>` tag in `<head>` and append the nine JS files (in the order listed in `index.html`) into one `<script>` block before `</body>`.
+Full details are in `notes.txt`.
+
+## Phase 2: backend proposal
+
+See `proposal.pdf`. In short: a Node.js and Express REST API on Azure App Service, backed by MySQL 8 (Azure Flexible Server), with Microsoft Entra ID sign-in and role-based access (Viewer, Service, Approver, Admin). Status changes are saved with an append-only history table for a full audit trail.
+
+## Tech
+
+HTML5, CSS3 (custom properties, Grid, Flexbox), vanilla JavaScript (ES2020). No frameworks or libraries.
+
+## AI tools
+ Used Claude for Planning , Used AntiGravity and Kiro for the dashboard , Backend Poster proposal -Claude  
+
+
