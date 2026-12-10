@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Megamp · Battery Warranty Claims</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════
+       HEADER
+  ════════════════════════════════════════════════════════ -->
+  <header class="app-header" role="banner">
+    <div class="container header-inner">
+      <div class="header-brand">
+        <span class="header-logo" aria-hidden="true">⚡</span>
+        <span class="header-title">Megamp</span>
+        <span class="header-subtitle">Battery Warranty Claims</span>
+      </div>
+      <div class="header-meta">
+        <span id="header-date" class="header-date"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════
+       MAIN CONTENT
+  ════════════════════════════════════════════════════════ -->
+  <main class="container" id="main-content">
+
+    <!-- Pipeline summary cards -->
+    <section id="pipeline" aria-label="Claim pipeline overview">
+      <!-- Filled by renderPipeline() -->
+    </section>
+
+    <!-- Search / filter controls -->
+    <section class="controls" aria-label="Search and filter claims">
+      <div class="controls-row">
+        <div class="search-wrap">
+          <label for="search-input" class="visually-hidden">Search claims</label>
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="Search by claim no. or serial…"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="filter-wrap">
+          <label for="status-filter" class="filter-label">Status</label>
+          <select id="status-filter" class="status-select">
+            <option value="All">All statuses</option>
+            <!-- Options filled by init() -->
+          </select>
+        </div>
+
+        <button id="export-btn" class="btn btn--outline" title="Export filtered claims as CSV">
+          ↓ Export CSV
+        </button>
+      </div>
+
+      <p
+        id="result-count"
+        class="result-count"
+        aria-live="polite"
+        aria-atomic="true"
+      ></p>
+    </section>
+
+    <!-- Claims table -->
+    <div class="table-wrap">
+      <table class="claims-table" id="claims-table">
+        <thead>
+          <tr>
+            <th scope="col" class="col-claim mono">Claim No.</th>
+            <th scope="col" class="col-serial mono">Serial</th>
+            <th scope="col" class="col-model">Model</th>
+            <th scope="col" class="col-city">City</th>
+            <th scope="col" class="col-date sortable" id="th-date" aria-sort="descending" tabindex="0">
+              Date <span class="sort-icon" aria-hidden="true">↓</span>
+            </th>
+            <th scope="col" class="col-status">Status</th>
+            <th scope="col" class="col-warranty">Warranty</th>
+            <th scope="col" class="col-action">Action</th>
+          </tr>
+        </thead>
+        <tbody id="claims-body">
+          <!-- Rows filled by renderTable() -->
+        </tbody>
+      </table>
+
+      <!-- Empty state (shown when nothing matches) -->
+      <div id="empty-state" class="empty-state" hidden>
+        <p class="empty-state-msg">No claims match your search.</p>
+        <button id="clear-filters-btn" class="btn btn--primary">Clear filters</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════
+       CLAIM DETAIL DRAWER
+  ════════════════════════════════════════════════════════ -->
+  <aside
+    id="drawer"
+    class="drawer"
+    role="dialog"
+    aria-label="Claim details"
+    aria-modal="true"
+    hidden
+  >
+    <div class="drawer-inner">
+      <div class="drawer-header">
+        <h2 id="drawer-title" class="drawer-title"></h2>
+        <button
+          id="drawer-close"
+          class="btn btn--icon drawer-close"
+          aria-label="Close claim details"
+        >✕</button>
+      </div>
+      <div id="drawer-body" class="drawer-body">
+        <!-- Filled by renderDrawer() -->
+      </div>
+    </div>
+  </aside>
+
+  <!-- Drawer backdrop -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       TOAST NOTIFICATION
+  ════════════════════════════════════════════════════════ -->
+  <div
+    id="toast"
+    class="toast"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+    hidden
+  >
+    <span id="toast-msg" class="toast-msg"></span>
+    <button id="undo-btn" class="btn btn--ghost toast-undo">Undo</button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SCRIPTS  (classic tags, in dependency order)
+  ════════════════════════════════════════════════════════ -->
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/helpers.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/selectors.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/actions.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>
